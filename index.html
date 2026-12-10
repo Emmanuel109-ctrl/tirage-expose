@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<title>Tirage au sort — Répartition de l'exposé</title>
+<style>
+  :root {
+    --navy: #0b1f4b;
+    --blue: #173f8f;
+    --blue-700: #1d4ed8;
+    --blue-100: #dbeafe;
+    --blue-50: #eff6ff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --bg: #eef2f8;
+    --green: #047857;
+    --green-50: #ecfdf5;
+    --amber: #b45309;
+    --amber-50: #fffbeb;
+    --rose: #be123c;
+    --rose-50: #fff1f2;
+    --white: #ffffff;
+    --radius: 20px;
+    --shadow: 0 12px 32px rgba(15, 23, 42, .08);
+    --shadow-lg: 0 24px 60px rgba(15, 23, 42, .18);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1000px 500px at 50% -10%, #dbe7ff 0%, transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+
+  .app {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 14px 70px;
+  }
+
+  /* ---------- En-tête ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 26px 24px;
+    color: #fff;
+    background:
+      radial-gradient(600px 300px at 100% 0%, rgba(96, 165, 250, .45), transparent 65%),
+      linear-gradient(135deg, #071633 0%, #12306e 55%, #1d4ed8 100%);
+    box-shadow: var(--shadow-lg);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 230px; height: 230px;
+    right: -70px; bottom: -110px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .10);
+    filter: blur(2px);
+  }
+  .hero-top {
+    display: flex; align-items: center; gap: 12px;
+    position: relative; z-index: 1;
+  }
+  .hero-logo {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    display: grid; place-items: center;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .5px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  }
+  .hero-brand { line-height: 1.25; }
+  .hero-brand strong { display: block; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+  .hero-brand span { display: block; font-size: 12px; color: #bfdbfe; }
+  .hero h1 {
+    position: relative; z-index: 1;
+    margin: 20px 0 8px;
+    font-size: clamp(24px, 5vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -.02em;
+  }
+  .hero p {
+    position: relative; z-index: 1;
+    margin: 0;
+    max-width: 560px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #dbeafe;
+  }
+  .hero-chips {
+    position: relative; z-index: 1;
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-top: 16px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .13);
+    border: 1px solid rgba(255, 255, 255, .18);
+    font-size: 11.5px;
+    color: #eff6ff;
+  }
+  .chip b { color: #fff; }
+
+  /* ---------- Cartes ---------- */
+  .card {
+    margin-top: 16px;
+    padding: 20px;
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(226, 232, 240, .8);
+  }
+  .card h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    letter-spacing: -.01em;
+  }
+  .card .hint {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+  }
+
+  /* ---------- Formulaire ---------- */
+  .name-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (min-width: 620px) {
+    .name-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .name-grid .name-field:last-child { grid-column: span 1; }
+  }
+  .name-field { display: flex; flex-direction: column; gap: 5px; }
+  .name-field span {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .09em;
+    text-transform: uppercase; color: #94a3b8;
+  }
+  .name-field input,
+  .role-row input,
+  .guest-draw select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #f8fafc;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+  }
+  .name-field input:focus,
+  .role-row input:focus,
+  .guest-draw select:focus {
+    border-color: #93c5fd;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+  }
+
+  .role-config { display: grid; gap: 10px; }
+  .role-row {
+    display: grid;
+    grid-template-columns: 1fr 74px;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fbfdff;
+  }
+  .role-row .role-name { display: flex; flex-direction: column; gap: 4px; }
+  .role-row label {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: #94a3b8;
+  }
+  .role-row input[type="number"] { text-align: center; font-weight: 700; }
+
+  .quota-sum {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 10px; padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 12.5px; font-weight: 600;
+    background: #f8fafc; color: var(--muted);
+    border: 1px dashed var(--line);
+  }
+  .quota-sum.ok { background: var(--green-50); color: var(--green); border-color: #a7f3d0; }
+  .quota-sum.bad { background: var(--rose-50); color: var(--rose); border-color: #fecdd3; }
+
+  .error {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--rose-50);
+    color: var(--rose);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .actions {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-top: 16px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 16px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    transition: transform .12s, box-shadow .12s, background .15s, border-color .15s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), var(--blue-700));
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(29, 78, 216, .25);
+  }
+  .btn-primary:hover { box-shadow: 0 14px 28px rgba(29, 78, 216, .32); }
+  .btn-secondary {
+    background: #fff; color: var(--blue);
+    border-color: #bfdbfe;
+  }
+  .btn-secondary:hover { background: var(--blue-50); }
+  .btn-ghost {
+    background: #fff; color: #334155;
+    border-color: var(--line);
+    font-weight: 600;
+  }
+  .btn-ghost:hover { background: #f8fafc; }
+  .btn-danger {
+    background: #fff; color: var(--rose);
+    border-color: #fecdd3;
+    font-weight: 600;
+  }
+  .btn-danger:hover { background: var(--rose-50); }
+  .btn-green {
+    background: #059669; color: #fff;
+    box-shadow: 0 10px 22px rgba(5, 150, 105, .22);
+  }
+  .btn-green:hover { background: #047857; }
+  .btn-block { width: 100%; }
+  .btn[disabled] { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ---------- Vue tirage ---------- */
+  .draw-top {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 12px;
+  }
+  .draw-top h2 { margin: 0; font-size: 22px; letter-spacing: -.02em; }
+  .draw-top .sub { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .top-actions .btn { padding: 9px 12px; font-size: 12px; border-radius: 11px; }
+
+  .progress {
+    height: 9px;
+    margin-top: 14px;
+    border-radius: 999px;
+    background: #e8eef8;
+    overflow: hidden;
+  }
+  .progress span {
+    display: block; height: 100%; width: 0%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+    transition: width .45s cubic-bezier(.2, .7, .2, 1);
+  }
+
+  .remaining {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .role-card {
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: #fbfdff;
+  }
+  .role-card .role-head {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 700; letter-spacing: .04em;
+    text-transform: uppercase; color: #475569;
+  }
+  .role-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+  .role-card[data-role="presentation"] { background: linear-gradient(180deg, #eff6ff, #fbfdff); border-color: #bfdbfe; }
+  .role-card[data-role="presentation"] .role-dot { background: #2563eb; }
+  .role-card[data-role="questions"] { background: linear-gradient(180deg, #fffbeb, #fbfdff); border-color: #fde68a; }
+  .role-card[data-role="questions"] .role-dot { background: #d97706; }
+  .role-count {
+    display: flex; align-items: baseline; gap: 6px;
+    margin-top: 8px;
+  }
+  .role-count strong { font-size: 30px; line-height: 1; letter-spacing: -.03em; }
+  .role-count span { font-size: 11.5px; color: var(--muted); }
+  .tokens { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .token {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #cbd5e1;
+  }
+  .role-card[data-role="presentation"] .token.on { background: #2563eb; }
+  .role-card[data-role="questions"] .token.on { background: #d97706; }
+  .token.used { background: transparent; border: 1.5px solid #cbd5e1; }
+
+  .member-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-top: 12px;
+  }
+  @media (min-width: 560px) { .member-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 760px) { .member-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  .member {
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+    gap: 8px;
+    min-height: 82px;
+    padding: 12px;
+    text-align: left;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, .02);
+    transition: transform .12s, border-color .15s, box-shadow .15s, background .15s;
+  }
+  .member:not(:disabled):hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    box-shadow: 0 10px 20px rgba(29, 78, 216, .10);
+  }
+  .member:not(:disabled):focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  .member-name { font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .member-hint { font-size: 10.5px; font-weight: 600; color: #94a3b8; letter-spacing: .02em; }
+  .member.is-drawn {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    box-shadow: none;
+    opacity: .92;
+  }
+  .member.is-drawn .member-name { color: #64748b; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .badge-presentation { background: #dbeafe; color: #1e40af; }
+  .badge-questions { background: #fef3c7; color: #92400e; }
+  .badge-done { background: #d1fae5; color: #065f46; }
+
+  .readonly .member { cursor: default; }
+  .readonly .member:not(:disabled):hover { transform: none; box-shadow: none; border-color: var(--line); }
+
+  /* ---------- Direct ---------- */
+  .live-panel {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid #bfdbfe;
+    background: linear-gradient(180deg, #eff6ff, #f8fbff);
+  }
+  .live-top {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 12.5px; color: #334155;
+  }
+  .live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex: 0 0 8px;
+  }
+  .live-dot.online { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .16); }
+  .live-code {
+    font-weight: 800; letter-spacing: .14em; color: var(--blue);
+    padding: 4px 8px; border-radius: 8px; background: #fff; border: 1px solid #dbeafe;
+  }
+  .live-link-row {
+    display: flex; gap: 8px; margin-top: 10px;
+  }
+  .live-link-row input {
+    flex: 1; min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 11.5px;
+    color: #334155;
+  }
+  .live-note { margin: 8px 0 0; font-size: 11px; line-height: 1.45; color: #64748b; }
+
+  .live-cta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+  }
+  .live-cta p { margin: 0; font-size: 11.5px; color: var(--muted); }
+
+  /* ---------- Résultats ---------- */
+  .results { border: 1px solid #bbf7d0; background: linear-gradient(180deg, #f0fdf4, #fff); }
+  .result-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .result-col {
+    padding: 12px;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .result-col h3 {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 0 8px; font-size: 12.5px;
+    text-transform: uppercase; letter-spacing: .06em; color: #475569;
+  }
+  .result-col h3 span { font-size: 10.5px; color: #94a3b8; letter-spacing: 0; text-transform: none; }
+  .result-col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .result-col li {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13.5px; font-weight: 600;
+  }
+  .result-col li::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; flex: 0 0 6px;
+  }
+  .result-col[data-role="presentation"] li::before { background: #2563eb; }
+  .result-col[data-role="questions"] li::before { background: #d97706; }
+  .result-col ul:empty::after { content: "—"; color: #94a3b8; font-size: 12px; }
+
+  .result-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+  .result-actions .btn { flex: 1 1 auto; }
+
+  /* ---------- Rejoindre ---------- */
+  .join-card { text-align: left; }
+  .join-code { letter-spacing: .18em; color: var(--blue); }
+  .join-status {
+    display: flex; align-items: center; gap: 8px;
+    margin: 6px 0 0; font-size: 12.5px; color: var(--muted);
+  }
+  .join-body { margin-top: 14px; }
+  .guest-draw {
+    display: grid; gap: 10px;
+    padding: 14px;
+    border-radius: 16px;
+    border: 1px solid #bfdbfe;
+    background: #f8fbff;
+  }
+  .guest-draw label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+  .my-role {
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid #bbf7d0;
+    background: var(--green-50);
+    text-align: center;
+  }
+  .my-role p { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #047857; }
+  .my-role .role-big { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .waiting {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .spinner {
+    width: 16px; height: 16px; flex: 0 0 16px;
+    border: 2px solid #cbd5e1;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Modale ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: grid; place-items: end center;
+    padding: 14px;
+  }
+  @media (min-width: 560px) { .modal { place-items: center; } }
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(7, 22, 51, .55);
+    backdrop-filter: blur(3px);
+  }
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 22px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: var(--shadow-lg);
+    animation: pop .22s cubic-bezier(.2, .8, .2, 1);
+  }
+  @keyframes pop { from { transform: translateY(14px) scale(.98); opacity: 0; } }
+  .modal-card h3 { margin: 0 0 6px; font-size: 19px; letter-spacing: -.02em; }
+  .modal-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+  .modal-actions { display: flex; gap: 9px; margin-top: 18px; }
+  .modal-actions .btn { flex: 1; }
+  .drawing {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    padding: 10px 0 4px; text-align: center;
+  }
+  .drawing .spinner { width: 30px; height: 30px; border-width: 3px; }
+  .drawing p { color: #334155; font-weight: 600; }
+  .reveal-role {
+    margin: 16px 0 4px;
+    padding: 16px;
+    border-radius: 16px;
+    text-align: center;
+  }
+  .reveal-role small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-bottom: 6px; }
+  .reveal-role strong { display: block; font-size: 24px; letter-spacing: -.02em; }
+  .reveal-presentation { background: #dbeafe; color: #1e40af; }
+  .reveal-questions { background: #fef3c7; color: #92400e; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; z-index: 60;
+    transform: translateX(-50%) translateY(20px);
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: #0f172a; color: #fff;
+    font-size: 12.5px; font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    max-width: calc(100vw - 28px);
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---------- Pied ---------- */
+  .foot {
+    margin-top: 18px;
+    padding: 0 6px;
+    font-size: 10.5px;
+    line-height: 1.6;
+    color: #94a3b8;
+    text-align: center;
+  }
+  .foot a { color: #64748b; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div class="hero-logo">ENEAM</div>
+      <div class="hero-brand">
+        <strong>Tirage au sort</strong>
+        <span>Répartition de l'exposé</span>
+      </div>
+    </div>
+    <h1>Chacun tire son rôle, une seule fois.</h1>
+    <p>Le sac contient le bon nombre de places pour chaque rôle. À la fin, les quotas sont respectés exactement, sans arbitraire et sans doublon.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>7</b> membres</span>
+      <span class="chip"><b>3 + 4</b> places par défaut</span>
+      <span class="chip">1 seul tirage par personne</span>
+    </div>
+  </header>
+
+  <!-- ================= SETUP ================= -->
+  <section id="view-setup">
+    <div class="card">
+      <p class="eyebrow">Étape 1</p>
+      <h2>Les 7 membres du groupe</h2>
+      <p class="hint">Entrez les prénoms. Chaque prénom ne peut apparaître qu'une seule fois.</p>
+      <div id="name-fields" class="name-grid"></div>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">Étape 2</p>
+      <h2>Les rôles et les quotas</h2>
+      <p class="hint">Le total des deux quotas doit être égal à 7. Par défaut : 3 présentateurs et 4 répondants.</p>
+      <div class="role-config">
+        <div class="role-row">
+          <div class="role-name">
+            <label for="label-presentation">Rôle 1</label>
+            <input id="label-presentation" type="text" maxlength="24" value="Présentation" autocomplete="off">
+          </div>
+          <div class="role-name">
+            <label for="quota-presentation">Places</label>
+            <input id="quota-presentation" type="number" min="0" max="7" step="1" value="3" inputmode="numeric">
+          </div>
+        </div>
+        <div class="role-row">
+          <div class="role-name">
+            <label for="label-questions">Rôle 2</label>
+            <input id="label-questions" type="text" maxlength="24" value="Questions" autocomplete="off">
+          </div>
+          <div class="role-name">
+            <label for="quota-questions">Places</label>
+            <input id="quota-questions" type="number" min="0" max="7" step="1" value="4" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+      <div id="quota-sum" class="quota-sum">Total : 7 / 7</div>
+      <p id="setup-error" class="error" role="alert" hidden></p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-action="start-local">Lancer le tirage</button>
+        <button type="button" class="btn btn-secondary" data-action="start-live">Créer un salon en direct</button>
+      </div>
+      <p class="hint" style="margin:12px 0 0">
+        Mode direct : chaque membre ouvre le lien sur son téléphone et tire lui-même. Gardez la page de l'organisateur ouverte pendant le tirage.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= DRAW ================= -->
+  <section id="view-draw" hidden>
+    <div class="card">
+      <div class="draw-top">
+        <div>
+          <p class="eyebrow" id="draw-eyebrow">Tirage en cours</p>
+          <h2 id="draw-progress">0 / 7 ont tiré</h2>
+          <p class="sub" id="draw-sub">Chacun son tour, sur cet appareil.</p>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="btn btn-ghost" data-action="create-room" id="btn-create-room">Salon en direct</button>
+          <button type="button" class="btn btn-danger" data-action="reset">Recommencer</button>
+        </div>
+      </div>
+      <div class="progress"><span id="progress-bar"></span></div>
+      <div id="remaining" class="remaining"></div>
+      <div id="live-panel"></div>
+    </div>
+
+    <div class="card">
+      <h2>À qui le tour ?</h2>
+      <p class="hint">Sélectionnez votre prénom, puis tirez votre rôle. Une fois tiré, le prénom est verrouillé.</p>
+      <div id="member-grid" class="member-grid"></div>
+      <div id="results"></div>
+    </div>
+  </section>
+
+  <!-- ================= JOIN ================= -->
+  <section id="view-join" hidden>
+    <div class="card join-card">
+      <p class="eyebrow">Salon en direct</p>
+      <h2>Salon <span id="join-code" class="join-code">-----</span></h2>
+      <p id="join-status" class="join-status"><span class="spinner"></span> Connexion au salon…</p>
+      <div id="join-body" class="join-body"></div>
+    </div>
+
+    <div class="card">
+      <h2>Le tableau du groupe</h2>
+      <div id="join-remaining" class="remaining"></div>
+      <div id="join-members" class="member-grid readonly"></div>
+      <div id="join-results"></div>
+    </div>
+  </section>
+
+  <p class="foot">
+    Tirage équitable · quotas garantis · aucune inscription.<br>
+    Mode direct : les prénoms transitent par un service public de messagerie (EMQX) le temps du tirage.
+  </p>
+</div>
+
+<!-- ================= MODALE ================= -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-action="close-modal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="mqtt.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------------------
+  // Configuration
+  // ---------------------------------------------------------------------------
+  var NB_MEMBRES = 7;
+  var STORAGE_KEY = 'tirage-expose-v2';
+  var LAST_SETUP_KEY = 'tirage-expose-last-setup';
+  var GUEST_KEY_PREFIX = 'tirage-expose-guest-';
+  var BROKER = 'wss://broker.emqx.io:8084/mqtt';
+  var ROLE_KEYS = ['presentation', 'questions'];
+  var CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+  // ---------------------------------------------------------------------------
+  // État local
+  // ---------------------------------------------------------------------------
+  var state = null;          // { code, members, roles, version, ... }
+  var mode = 'local';        // local | host | guest
+  var roomCode = null;
+  var client = null;
+  var guestMemberId = null;
+  var guestRequestPending = false;
+  var guestRequestTimer = null;
+  var joinLoaded = false;
+  var hostPresence = null;
+  var toastTimer = null;
+  var drawTimer = null;
+
+  // ---------------------------------------------------------------------------
+  // Utilitaires
+  // ---------------------------------------------------------------------------
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function randomCode() {
+    var out = '';
+    for (var i = 0; i < 5; i++) {
+      out += CODE_ALPHABET.charAt(Math.floor(Math.random() * CODE_ALPHABET.length));
+    }
+    return out;
+  }
+
+  function uid() {
+    return Math.random().toString(36).slice(2, 10);
+  }
+
+  function roleLabel(key) {
+    return state && state.roles && state.roles[key] ? state.roles[key].label : key;
+  }
+
+  function roleQuota(key) {
+    return state && state.roles && state.roles[key] ? state.roles[key].quota : 0;
+  }
+
+  function drawnCount() {
+    return state ? state.members.filter(function (m) { return !!m.role; }).length : 0;
+  }
+
+  function isComplete() {
+    return state && state.members.length > 0 && state.members.every(function (m) { return !!m.role; });
+  }
+
+  function remainingFor(key) {
+    if (!state) return 0;
+    var used = state.members.filter(function (m) { return m.role === key; }).length;
+    return Math.max(0, roleQuota(key) - used);
+  }
+
+  function pickRole() {
+    var available = ROLE_KEYS.map(function (key) {
+      return { key: key, n: remainingFor(key) };
+    }).filter(function (item) { return item.n > 0; });
+
+    var total = available.reduce(function (sum, item) { return sum + item.n; }, 0);
+    if (total <= 0) return null;
+
+    var ticket = Math.random() * total;
+    for (var i = 0; i < available.length; i++) {
+      if (ticket < available[i].n) return available[i].key;
+      ticket -= available[i].n;
+    }
+    return available[available.length - 1].key;
+  }
+
+  function toast(message) {
+    var el = $('#toast');
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Persistance
+  // ---------------------------------------------------------------------------
+  function saveState() {
+    if (!state || mode === 'guest') return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        state: state,
+        mode: mode,
+        roomCode: roomCode,
+        savedAt: Date.now()
+      }));
+    } catch (e) { /* stockage indisponible */ }
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.state || !Array.isArray(parsed.state.members)) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  function saveLastSetup(config) {
+    try {
+      localStorage.setItem(LAST_SETUP_KEY, JSON.stringify(config));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadLastSetup() {
+    try {
+      var raw = localStorage.getItem(LAST_SETUP_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function guestStorageKey(code) {
+    return GUEST_KEY_PREFIX + code;
+  }
+
+  function saveGuestMember(code, memberId) {
+    try { localStorage.setItem(guestStorageKey(code), memberId); } catch (e) { /* ignore */ }
+  }
+
+  function loadGuestMember(code) {
+    try { return localStorage.getItem(guestStorageKey(code)); } catch (e) { return null; }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Construction de l'interface de configuration
+  // ---------------------------------------------------------------------------
+  function buildNameFields(prefill) {
+    var wrap = $('#name-fields');
+    wrap.innerHTML = '';
+    var names = prefill && Array.isArray(prefill.names) ? prefill.names : [];
+    for (var i = 0; i < NB_MEMBRES; i++) {
+      var label = document.createElement('label');
+      label.className = 'name-field';
+      label.innerHTML = '<span>Membre ' + (i + 1) + '</span>' +
+        '<input class="name-input" type="text" maxlength="30" placeholder="Prénom" autocomplete="off" ' +
+        'aria-label="Prénom du membre ' + (i + 1) + '">';
+      wrap.appendChild(label);
+      var input = label.querySelector('input');
+      if (names[i]) input.value = names[i];
+    }
+  }
+
+  function applySetup(prefill) {
+    if (!prefill) return;
+    var inputs = $$('.name-input');
+    if (Array.isArray(prefill.names)) {
+      for (var i = 0; i < inputs.length && i < prefill.names.length; i++) {
+        inputs[i].value = prefill.names[i] || '';
+      }
+    }
+    if (prefill.roles) {
+      if (prefill.roles.presentation) {
+        $('#label-presentation').value = prefill.roles.presentation.label || 'Présentation';
+        $('#quota-presentation').value = prefill.roles.presentation.quota;
+      }
+      if (prefill.roles.questions) {
+        $('#label-questions').value = prefill.roles.questions.label || 'Questions';
+        $('#quota-questions').value = prefill.roles.questions.quota;
+      }
+    }
+    updateQuotaTotal();
+  }
+
+  function updateQuotaTotal() {
+    var qa = parseInt($('#quota-presentation').value, 10);
+    var qb = parseInt($('#quota-questions').value, 10);
+    if (isNaN(qa)) qa = 0;
+    if (isNaN(qb)) qb = 0;
+    var total = qa + qb;
+    var el = $('#quota-sum');
+    el.textContent = 'Total : ' + total + ' / ' + NB_MEMBRES;
+    el.classList.toggle('ok', total === NB_MEMBRES);
+    el.classList.toggle('bad', total !== NB_MEMBRES);
+  }
+
+  function showSetupError(message) {
+    var el = $('#setup-error');
+    el.textContent = message || '';
+    el.hidden = !message;
+    if (message) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function readSetup() {
+    var names = $$('.name-input').map(function (input) { return input.value.trim(); });
+    var labelA = ($('#label-presentation').value || '').trim() || 'Présentation';
+    var labelB = ($('#label-questions').value || '').trim() || 'Questions';
+    var qa = parseInt($('#quota-presentation').value, 10);
+    var qb = parseInt($('#quota-questions').value, 10);
+
+    if (names.some(function (n) { return !n; })) {
+      showSetupError('Renseignez les 7 prénoms avant de lancer le tirage.');
+      return null;
+    }
+    var normalized = names.map(function (n) { return n.toLowerCase(); });
+    if (new Set(normalized).size !== NB_MEMBRES) {
+      showSetupError('Les prénoms doivent être différents : une personne ne peut pas apparaître deux fois.');
+      return null;
+    }
+    if (isNaN(qa) || isNaN(qb) || qa < 0 || qb < 0 || qa > NB_MEMBRES || qb > NB_MEMBRES) {
+      showSetupError('Les quotas doivent être des nombres entiers entre 0 et 7.');
+      return null;
+    }
+    if (qa + qb !== NB_MEMBRES) {
+      showSetupError('La somme des quotas doit être égale à 7 (actuellement ' + (qa + qb) + ').');
+      return null;
+    }
+    if (qa === 0 || qb === 0) {
+      showSetupError('Chaque rôle doit avoir au moins une place.');
+      return null;
+    }
+
+    showSetupError('');
+    return {
+      names: names,
+      roles: {
+        presentation: { label: labelA, quota: qa },
+        questions: { label: labelB, quota: qb }
+      }
+    };
+  }
+
+  function startDraw(live) {
+    var config = readSetup();
+    if (!config) return;
+
+    saveLastSetup(config);
+
+    state = {
+      code: live ? randomCode() : null,
+      members: config.names.map(function (name, index) {
+        return { id: 'm' + (index + 1), name: name, role: null };
+      }),
+      roles: config.roles,
+      version: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    mode = live ? 'host' : 'local';
+    roomCode = state.code;
+    saveState();
+
+    if (live) {
+      connectHost(roomCode);
+    }
+
+    showView('draw');
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Navigation entre les vues
+  // ---------------------------------------------------------------------------
+  function showView(name) {
+    $('#view-setup').hidden = name !== 'setup';
+    $('#view-draw').hidden = name !== 'draw';
+    $('#view-join').hidden = name !== 'join';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendu : tirage local / hôte
+  // ---------------------------------------------------------------------------
+  function renderAll() {
+    if (mode === 'guest') {
+      renderGuest();
+    } else {
+      renderDraw();
+    }
+  }
+
+  function renderDraw() {
+    if (!state) return;
+
+    var drawn = drawnCount();
+    $('#draw-progress').textContent = drawn + ' / ' + state.members.length + ' ont tiré';
+    $('#progress-bar').style.width = (drawn * 100 / state.members.length) + '%';
+    $('#draw-sub').textContent = state.code
+      ? 'Salon ' + state.code + ' · les membres peuvent tirer depuis leur téléphone.'
+      : 'Chacun son tour, sur cet appareil.';
+
+    $('#draw-eyebrow').textContent = isComplete() ? 'Tirage terminé' : 'Tirage en cours';
+
+    renderRemaining($('#remaining'));
+    renderMembers($('#member-grid'), true);
+    renderResults($('#results'));
+    renderLivePanel();
+
+    $('#btn-create-room').hidden = !!state.code;
+  }
+
+  function renderRemaining(container) {
+    if (!container || !state) return;
+    container.innerHTML = ROLE_KEYS.map(function (key) {
+      var remaining = remainingFor(key);
+      var quota = roleQuota(key);
+      var used = quota - remaining;
+      var tokens = '';
+      for (var i = 0; i < quota; i++) {
+        tokens += '<span class="token ' + (i < used ? 'used' : 'on') + '"></span>';
+      }
+      return '<div class="role-card" data-role="' + key + '">' +
+        '<div class="role-head"><span class="role-dot"></span>' + esc(roleLabel(key)) + '</div>' +
+        '<div class="role-count"><strong>' + remaining + '</strong><span>place' + (remaining > 1 ? 's' : '') + ' restante' + (remaining > 1 ? 's' : '') + '</span></div>' +
+        '<div class="tokens" aria-hidden="true">' + tokens + '</div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function renderMembers(container, interactive) {
+    if (!container || !state) return;
+    container.innerHTML = state.members.map(function (member) {
+      var drawn = !!member.role;
+      var attrs = 'data-member="' + member.id + '"';
+      if (interactive && !drawn) {
+        attrs += ' data-action="select-member"';
+      } else {
+        attrs += ' disabled';
+      }
+      var badge = drawn
+        ? '<span class="badge badge-' + member.role + '">' + esc(roleLabel(member.role)) + '</span>'
+        : '<span class="member-hint">' + (interactive ? 'Tirer mon rôle' : 'En attente') + '</span>';
+      return '<button type="button" class="member ' + (drawn ? 'is-drawn' : '') + '" ' + attrs + '>' +
+        '<span class="member-name">' + esc(member.name) + '</span>' +
+        badge +
+        '</button>';
+    }).join('');
+  }
+
+  function renderResults(container) {
+    if (!container || !state) return;
+    if (!isComplete()) {
+      container.innerHTML = '';
+      return;
+    }
+
+    var columns = ROLE_KEYS.map(function (key) {
+      var people = state.members.filter(function (m) { return m.role === key; });
+      return '<div class="result-col" data-role="' + key + '">' +
+        '<h3>' + esc(roleLabel(key)) + ' <span>' + people.length + ' / ' + roleQuota(key) + '</span></h3>' +
+        '<ul>' + people.map(function (m) { return '<li>' + esc(m.name) + '</li>'; }).join('') + '</ul>' +
+        '</div>';
+    }).join('');
+
+    container.innerHTML =
+      '<div class="card results" style="margin:16px 0 0;box-shadow:none">' +
+      '<p class="eyebrow" style="color:#047857">Terminé</p>' +
+      '<h2>Résultats du tirage</h2>' +
+      '<p class="hint">Les quotas sont respectés et chaque personne a tiré une seule fois.</p>' +
+      '<div class="result-cols">' + columns + '</div>' +
+      '<div class="result-actions">' +
+      '<button type="button" class="btn btn-green" data-action="copy-recap">Copier pour WhatsApp</button>' +
+      '<button type="button" class="btn btn-secondary" data-action="share-recap">Partager</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderLivePanel() {
+    var panel = $('#live-panel');
+    if (!panel) return;
+    if (!state || !state.code) {
+      panel.innerHTML = '';
+      return;
+    }
+
+    var link = joinLink(state.code);
+    var presence = mode === 'host' ? 'Salon actif' : (hostPresence === 'online' ? 'Organisateur en ligne' : 'Organisateur hors ligne');
+    panel.innerHTML =
+      '<div class="live-panel">' +
+      '<div class="live-top">' +
+      '<span class="live-dot ' + (mode === 'host' || hostPresence === 'online' ? 'online' : '') + '"></span>' +
+      '<span>' + esc(presence) + '</span>' +
+      '<span class="live-code">' + esc(state.code) + '</span>' +
+      '</div>' +
+      '<div class="live-link-row">' +
+      '<input type="text" readonly value="' + esc(link) + '" aria-label="Lien du salon">' +
+      '<button type="button" class="btn btn-ghost" data-action="copy-link" style="padding:8px 12px;font-size:11.5px">Copier</button>' +
+      '</div>' +
+      '<p class="live-note">Envoyez ce lien au groupe. Chaque membre choisit son prénom et tire. Gardez cette page ouverte : c\'est elle qui valide les tirages.</p>' +
+      '</div>';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tirage
+  // ---------------------------------------------------------------------------
+  function openModal(html) {
+    $('#modal-content').innerHTML = html;
+    $('#modal').hidden = false;
+    var focusable = $('#modal-content .btn');
+    if (focusable) focusable.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    $('#modal').hidden = true;
+    $('#modal-content').innerHTML = '';
+    if (drawTimer) {
+      clearTimeout(drawTimer);
+      drawTimer = null;
+    }
+  }
+
+  function askDraw(memberId) {
+    var member = state && state.members.find(function (m) { return m.id === memberId; });
+    if (!member || member.role) return;
+
+    openModal(
+      '<h3 id="modal-title">' + esc(member.name) + ', c\'est bien toi ?</h3>' +
+      '<p>Tu vas tirer ton rôle au hasard parmi les places restantes. Ce choix est définitif : tu ne pourras pas retirer une deuxième fois.</p>' +
+      '<div class="modal-actions">' +
+      '<button type="button" class="btn btn-ghost" data-action="close-modal">Annuler</button>' +
+      '<button type="button" class="btn btn-primary" data-action="confirm-draw" data-member="' + member.id + '">Tirer mon rôle</button>' +
+      '</div>'
+    );
+  }
+
+  function performDraw(memberId, options) {
+    options = options || {};
+    var member = state && state.members.find(function (m) { return m.id === memberId; });
+    if (!member || member.role) return false;
+
+    var role = pickRole();
+    if (!role) return false;
+
+    member.role = role;
+    state.version += 1;
+    state.updatedAt = new Date().toISOString();
+
+    saveState();
+
+    if (mode === 'host') {
+      publishState();
+    }
+
+    if (mode === 'guest') return true;
+
+    renderDraw();
+    if (!options.silent) {
+      showReveal(member);
+    }
+    return true;
+  }
+
+  function showReveal(member) {
+    openModal(
+      '<div class="drawing" style="padding:0">' +
+      '<p class="eyebrow" style="margin:0">Résultat</p>' +
+      '<h3 id="modal-title" style="margin:0">' + esc(member.name) + '</h3>' +
+      '<div class="reveal-role reveal-' + member.role + '">' +
+      '<small>Ton rôle</small>' +
+      '<strong>' + esc(roleLabel(member.role)) + '</strong>' +
+      '</div>' +
+      '<p>' + (isComplete() ? 'Tous les rôles sont attribués. Découvrez le récapitulatif ci-dessous.' : 'À toi de jouer. Passe l\'appareil à la personne suivante.') + '</p>' +
+      '<div class="modal-actions" style="width:100%">' +
+      '<button type="button" class="btn btn-primary" data-action="close-reveal">' + (isComplete() ? 'Voir les résultats' : 'Continuer') + '</button>' +
+      '</div>' +
+      '</div>'
+    );
+  }
+
+  function confirmDraw(memberId) {
+    var member = state && state.members.find(function (m) { return m.id === memberId; });
+    if (!member || member.role) return;
+
+    openModal(
+      '<div class="drawing">' +
+      '<div class="spinner"></div>' +
+      '<p id="modal-title">Tirage en cours…</p>' +
+      '<p style="font-size:12px;color:#94a3b8">Le sac mélange les places restantes.</p>' +
+      '</div>'
+    );
+
+    drawTimer = setTimeout(function () {
+      drawTimer = null;
+      performDraw(memberId);
+    }, 850);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Récapitulatif / partage
+  // ---------------------------------------------------------------------------
+  function recapText() {
+    if (!state) return '';
+    var sections = ROLE_KEYS.map(function (key) {
+      var people = state.members.filter(function (m) { return m.role === key; });
+      var lines = people.map(function (m) { return '• ' + m.name; }).join('\n');
+      return roleLabel(key) + ' (' + people.length + '/' + roleQuota(key) + ')\n' + (lines || '• —');
+    }).join('\n\n');
+
+    return "🎓 Répartition de l'exposé\n\n" + sections +
+      "\n\nTirage au sort : une seule participation par personne.";
+  }
+
+  function copyText(text, successMessage) {
+    function fallback() {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+      document.body.removeChild(area);
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(successMessage || 'Copié !');
+      }).catch(function () {
+        fallback();
+        toast(successMessage || 'Copié !');
+      });
+    } else {
+      fallback();
+      toast(successMessage || 'Copié !');
+    }
+  }
+
+  function shareRecap() {
+    var text = recapText();
+    if (!text) return;
+    if (navigator.share) {
+      navigator.share({ title: "Répartition de l'exposé", text: text }).catch(function () { /* annulé */ });
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    }
+  }
+
+  function joinLink(code) {
+    var url = location.origin + location.pathname;
+    return url + '?room=' + encodeURIComponent(code);
+  }
+
+  // ---------------------------------------------------------------------------
+  // MQTT : salon en direct
+  // ---------------------------------------------------------------------------
+  function stateTopic(code) { return 'eneam/tirage/v2/' + code + '/state'; }
+  function requestTopic(code) { return 'eneam/tirage/v2/' + code + '/request'; }
+  function presenceTopic(code) { return 'eneam/tirage/v2/' + code + '/presence'; }
+
+  function setJoinStatus(text, spinner) {
+    var el = $('#join-status');
+    if (el) {
+      el.innerHTML = (spinner ? '<span class="spinner"></span> ' : '') + esc(text);
+    }
+  }
+
+  function connectHost(code) {
+    if (typeof mqtt === 'undefined') {
+      toast('Mode direct indisponible : bibliothèque MQTT non chargée.');
+      return;
+    }
+
+    disconnectClient();
+    mode = 'host';
+    roomCode = code;
+
+    client = mqtt.connect(BROKER, {
+      clientId: 'tirage_hote_' + uid(),
+      clean: true,
+      reconnectPeriod: 3000,
+      connectTimeout: 12000,
+      keepalive: 30,
+      will: {
+        topic: presenceTopic(code),
+        payload: 'offline',
+        retain: true,
+        qos: 1
+      }
+    });
+
+    client.on('connect', function () {
+      client.subscribe(requestTopic(code), { qos: 1 });
+      client.publish(presenceTopic(code), 'online', { retain: true, qos: 1 });
+      publishState();
+      if (mode === 'host') toast('Salon ' + code + ' actif.');
+    });
+
+    client.on('message', function (topic, payload) {
+      if (topic === requestTopic(code)) {
+        handleDrawRequest(payload);
+      }
+    });
+
+    client.on('error', function () {
+      if (mode === 'host') toast('Connexion au salon interrompue. Nouvelle tentative…');
+    });
+  }
+
+  function connectGuest(code) {
+    if (typeof mqtt === 'undefined') {
+      setJoinStatus('Mode direct indisponible : bibliothèque MQTT non chargée.', false);
+      return;
+    }
+
+    disconnectClient();
+    mode = 'guest';
+    roomCode = code;
+    joinLoaded = false;
+
+    client = mqtt.connect(BROKER, {
+      clientId: 'tirage_invite_' + uid(),
+      clean: true,
+      reconnectPeriod: 3000,
+      connectTimeout: 12000,
+      keepalive: 30
+    });
+
+    client.on('connect', function () {
+      client.subscribe(stateTopic(code), { qos: 1 });
+      client.subscribe(presenceTopic(code), { qos: 1 });
+      setJoinStatus('Connecté. En attente du tableau…', true);
+    });
+
+    client.on('message', function (topic, payload) {
+      if (topic === stateTopic(code)) {
+        handleGuestState(payload);
+      } else if (topic === presenceTopic(code)) {
+        var value = payload.toString();
+        hostPresence = value === 'online' ? 'online' : 'offline';
+        updateGuestPresence();
+      }
+    });
+
+    client.on('error', function () {
+      setJoinStatus('Connexion instable. Nouvelle tentative…', true);
+    });
+
+    setTimeout(function () {
+      if (mode === 'guest' && !joinLoaded) {
+        setJoinStatus('Salon introuvable ou organisateur hors ligne. Vérifiez le code ou le lien.', false);
+      }
+    }, 6000);
+  }
+
+  function disconnectClient() {
+    if (client) {
+      try { client.end(true); } catch (e) { /* ignore */ }
+      client = null;
+    }
+  }
+
+  function publishState() {
+    if (!client || mode !== 'host' || !state || !state.code) return;
+    client.publish(stateTopic(state.code), JSON.stringify(state), { retain: true, qos: 1 });
+  }
+
+  function handleDrawRequest(payload) {
+    if (!state) return;
+    var request;
+    try { request = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (!request || !request.memberId) return;
+
+    var member = state.members.find(function (m) { return m.id === request.memberId; });
+    if (!member || member.role) {
+      publishState();
+      return;
+    }
+
+    var role = pickRole();
+    if (!role) {
+      publishState();
+      return;
+    }
+
+    member.role = role;
+    state.version += 1;
+    state.updatedAt = new Date().toISOString();
+    saveState();
+    renderDraw();
+    publishState();
+    toast(member.name + ' a tiré : ' + roleLabel(role) + '.');
+  }
+
+  function handleGuestState(payload) {
+    var incoming;
+    try { incoming = JSON.parse(payload.toString()); } catch (e) { return; }
+    if (!incoming || !Array.isArray(incoming.members) || !incoming.roles) return;
+
+    state = incoming;
+    joinLoaded = true;
+    renderGuest();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Vue invité
+  // ---------------------------------------------------------------------------
+  function enterGuest(code) {
+    mode = 'guest';
+    roomCode = code;
+    guestMemberId = loadGuestMember(code);
+    showView('join');
+    $('#join-code').textContent = code;
+    setJoinStatus('Connexion au salon…', true);
+    connectGuest(code);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderGuest() {
+    if (!state) return;
+
+    var drawn = drawnCount();
+    var total = state.members.length;
+    setJoinStatus('Connecté · ' + drawn + ' / ' + total + ' ont tiré', false);
+    updateGuestPresence();
+
+    $('#join-remaining').innerHTML = '';
+    renderRemaining($('#join-remaining'));
+
+    var grid = $('#join-members');
+    grid.innerHTML = state.members.map(function (member) {
+      return '<button type="button" class="member ' + (member.role ? 'is-drawn' : '') + '" disabled>' +
+        '<span class="member-name">' + esc(member.name) + '</span>' +
+        (member.role
+          ? '<span class="badge badge-' + member.role + '">' + esc(roleLabel(member.role)) + '</span>'
+          : '<span class="member-hint">En attente</span>') +
+        '</button>';
+    }).join('');
+
+    renderGuestBody();
+    renderResults($('#join-results'));
+  }
+
+  function renderGuestBody() {
+    var body = $('#join-body');
+    if (!state) return;
+
+    var myMember = guestMemberId
+      ? state.members.find(function (m) { return m.id === guestMemberId; })
+      : null;
+
+    if (myMember && myMember.role) {
+      body.innerHTML =
+        '<div class="my-role">' +
+        '<p>Ton rôle</p>' +
+        '<div class="role-big">' + esc(roleLabel(myMember.role)) + '</div>' +
+        '<p style="margin-top:8px;font-size:11px;letter-spacing:0;text-transform:none;color:#475569">' +
+        esc(myMember.name) + ' · tirage enregistré' +
+        '</p>' +
+        '</div>';
+      return;
+    }
+
+    if (isComplete()) {
+      body.innerHTML = '<div class="waiting">Tous les rôles sont attribués. Consultez le récapitulatif ci-dessous.</div>';
+      return;
+    }
+
+    var available = state.members.filter(function (m) { return !m.role; });
+    if (!available.length) {
+      body.innerHTML = '<div class="waiting">Aucune place disponible.</div>';
+      return;
+    }
+
+    var options = available.map(function (m) {
+      return '<option value="' + m.id + '"' + (guestMemberId === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+    }).join('');
+
+    body.innerHTML =
+      '<div class="guest-draw">' +
+      '<label for="guest-select">Ton prénom</label>' +
+      '<select id="guest-select">' +
+      '<option value="">— Choisis ton prénom —</option>' + options +
+      '</select>' +
+      '<button type="button" class="btn btn-primary btn-block" data-action="guest-draw"' + (guestMemberId ? '' : ' disabled') + '>' +
+      (guestRequestPending ? 'Tirage en cours…' : 'Tirer mon rôle') +
+      '</button>' +
+      '<p class="hint" style="margin:0">Un seul tirage par personne. Les places restantes sont celles affichées ci-dessus.</p>' +
+      '</div>';
+
+    var select = $('#guest-select');
+    if (select) {
+      select.addEventListener('change', function () {
+        guestMemberId = select.value || null;
+        if (guestMemberId) saveGuestMember(roomCode, guestMemberId);
+        var btn = $('[data-action="guest-draw"]');
+        if (btn) btn.disabled = !guestMemberId || guestRequestPending;
+      });
+    }
+  }
+
+  function updateGuestPresence() {
+    if (mode !== 'guest') return;
+    var el = $('#join-status');
+    if (!el || !joinLoaded) return;
+    var label = hostPresence === 'online'
+      ? 'Connecté · organisateur en ligne'
+      : 'Connecté · organisateur hors ligne';
+    var drawn = drawnCount();
+    setJoinStatus(label + ' · ' + drawn + ' / ' + state.members.length + ' ont tiré', false);
+  }
+
+  function requestGuestDraw() {
+    if (mode !== 'guest' || !client || !state) return;
+    var select = $('#guest-select');
+    var memberId = select ? select.value : guestMemberId;
+    if (!memberId) return;
+
+    var member = state.members.find(function (m) { return m.id === memberId; });
+    if (!member || member.role) return;
+
+    guestMemberId = memberId;
+    saveGuestMember(roomCode, memberId);
+    guestRequestPending = true;
+
+    client.publish(requestTopic(roomCode), JSON.stringify({
+      requestId: uid(),
+      memberId: memberId,
+      at: Date.now()
+    }), { qos: 1 });
+
+    renderGuestBody();
+    toast('Demande envoyée. En attente de l\'organisateur…');
+
+    clearTimeout(guestRequestTimer);
+    guestRequestTimer = setTimeout(function () {
+      guestRequestPending = false;
+      if (mode === 'guest') {
+        renderGuestBody();
+        toast('Pas de réponse. Vérifiez que l\'organisateur garde la page ouverte, puis réessayez.');
+      }
+    }, 9000);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Actions
+  // ---------------------------------------------------------------------------
+  function resetAll() {
+    if (!confirm('Recommencer le tirage ? Les rôles déjà attribués seront effacés.')) return;
+
+    if (client && state && state.code) {
+      try {
+        client.publish(stateTopic(state.code), '', { retain: true, qos: 1 });
+        client.publish(presenceTopic(state.code), 'offline', { retain: true, qos: 1 });
+      } catch (e) { /* ignore */ }
+    }
+    disconnectClient();
+
+    state = null;
+    mode = 'local';
+    roomCode = null;
+    guestMemberId = null;
+    hostPresence = null;
+    clearState();
+
+    var last = loadLastSetup();
+    buildNameFields(last);
+    applySetup(last);
+    showView('setup');
+    showSetupError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Initialisation
+  // ---------------------------------------------------------------------------
+  function init() {
+    buildNameFields(loadLastSetup());
+    updateQuotaTotal();
+
+    var params = new URLSearchParams(location.search);
+    var room = (params.get('room') || '').trim().toUpperCase();
+
+    if (room) {
+      enterGuest(room);
+      return;
+    }
+
+    var saved = loadState();
+    if (saved) {
+      state = saved.state;
+      mode = saved.mode === 'host' ? 'host' : 'local';
+      roomCode = state.code || saved.roomCode || null;
+
+      applySetup({
+        names: state.members.map(function (m) { return m.name; }),
+        roles: state.roles
+      });
+
+      showView('draw');
+      renderAll();
+
+      if (mode === 'host' && state.code) {
+        connectHost(state.code);
+      }
+      return;
+    }
+
+    var last = loadLastSetup();
+    if (last) applySetup(last);
+    showView('setup');
+  }
+
+  // ---------------------------------------------------------------------------
+  // Événements
+  // ---------------------------------------------------------------------------
+  document.addEventListener('input', function (event) {
+    if (event.target && (event.target.id === 'quota-presentation' || event.target.id === 'quota-questions')) {
+      updateQuotaTotal();
+      showSetupError('');
+    }
+  });
+
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest('[data-action]');
+    if (!target) return;
+
+    var action = target.getAttribute('data-action');
+
+    switch (action) {
+      case 'start-local':
+        startDraw(false);
+        break;
+
+      case 'start-live':
+        startDraw(true);
+        break;
+
+      case 'select-member':
+        askDraw(target.getAttribute('data-member'));
+        break;
+
+      case 'confirm-draw':
+        confirmDraw(target.getAttribute('data-member'));
+        break;
+
+      case 'close-modal':
+        closeModal();
+        break;
+
+      case 'close-reveal':
+        closeModal();
+        if (isComplete()) {
+          var results = $('#results');
+          if (results) results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        break;
+
+      case 'copy-recap':
+        copyText(recapText(), 'Récapitulatif copié. Collez-le dans WhatsApp.');
+        break;
+
+      case 'share-recap':
+        shareRecap();
+        break;
+
+      case 'copy-link':
+        if (state && state.code) {
+          copyText(joinLink(state.code), 'Lien du salon copié.');
+        }
+        break;
+
+      case 'create-room':
+        if (state && !state.code) {
+          state.code = randomCode();
+          roomCode = state.code;
+          mode = 'host';
+          saveState();
+          connectHost(roomCode);
+          renderDraw();
+          toast('Salon ' + roomCode + ' créé. Partagez le lien.');
+        }
+        break;
+
+      case 'reset':
+        resetAll();
+        break;
+
+      case 'guest-draw':
+        requestGuestDraw();
+        break;
+
+      default:
+        break;
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !$('#modal').hidden) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener('beforeunload', function () {
+    if (client && state && state.code && mode === 'host') {
+      try {
+        client.publish(presenceTopic(state.code), 'offline', { retain: true, qos: 1 });
+      } catch (e) { /* ignore */ }
+    }
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
