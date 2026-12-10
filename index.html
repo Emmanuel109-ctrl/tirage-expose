@@ -744,6 +744,7 @@
   var guestRequestTimer = null;
   var joinLoaded = false;
   var hostPresence = null;
+  var presenceTimer = null;
   var toastTimer = null;
   var drawTimer = null;
 
@@ -1329,6 +1330,7 @@
     client.on('connect', function () {
       client.subscribe(requestTopic(code), { qos: 1 });
       client.publish(presenceTopic(code), 'online', { retain: true, qos: 1 });
+      startPresenceHeartbeat(code);
       publishState();
       if (mode === 'host') toast('Salon ' + code + ' actif.');
     });
@@ -1342,6 +1344,15 @@
     client.on('error', function () {
       if (mode === 'host') toast('Connexion au salon interrompue. Nouvelle tentative…');
     });
+  }
+
+  function startPresenceHeartbeat(code) {
+    clearInterval(presenceTimer);
+    presenceTimer = setInterval(function () {
+      if (client && mode === 'host' && client.connected) {
+        client.publish(presenceTopic(code), 'online', { retain: true, qos: 1 });
+      }
+    }, 10000);
   }
 
   function connectGuest(code) {
@@ -1391,6 +1402,8 @@
   }
 
   function disconnectClient() {
+    clearInterval(presenceTimer);
+    presenceTimer = null;
     if (client) {
       try { client.end(true); } catch (e) { /* ignore */ }
       client = null;
@@ -1487,6 +1500,8 @@
       : null;
 
     if (myMember && myMember.role) {
+      guestRequestPending = false;
+      clearTimeout(guestRequestTimer);
       body.innerHTML =
         '<div class="my-role">' +
         '<p>Ton rôle</p>' +
