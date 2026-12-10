@@ -745,6 +745,7 @@
   var joinLoaded = false;
   var hostPresence = null;
   var presenceTimer = null;
+  var guestSyncTimers = [];
   var toastTimer = null;
   var drawTimer = null;
 
@@ -1351,8 +1352,32 @@
     presenceTimer = setInterval(function () {
       if (client && mode === 'host' && client.connected) {
         client.publish(presenceTopic(code), 'online', { retain: true, qos: 1 });
+        publishState();
       }
     }, 10000);
+  }
+
+  function requestGuestSync() {
+    if (!client || mode !== 'guest' || !roomCode) return;
+    client.publish(requestTopic(roomCode), JSON.stringify({
+      type: 'sync',
+      requestId: uid(),
+      at: Date.now()
+    }), { qos: 1 });
+  }
+
+  function scheduleGuestSync() {
+    clearGuestSync();
+    [0, 1800, 4000].forEach(function (delay) {
+      guestSyncTimers.push(setTimeout(function () {
+        if (mode === 'guest' && !joinLoaded) requestGuestSync();
+      }, delay));
+    });
+  }
+
+  function clearGuestSync() {
+    guestSyncTimers.forEach(function (timer) { clearTimeout(timer); });
+    guestSyncTimers = [];
   }
 
   function connectGuest(code) {
@@ -1378,6 +1403,7 @@
       client.subscribe(stateTopic(code), { qos: 1 });
       client.subscribe(presenceTopic(code), { qos: 1 });
       setJoinStatus('Connecté. En attente du tableau…', true);
+      scheduleGuestSync();
     });
 
     client.on('message', function (topic, payload) {
@@ -1404,6 +1430,7 @@
   function disconnectClient() {
     clearInterval(presenceTimer);
     presenceTimer = null;
+    clearGuestSync();
     if (client) {
       try { client.end(true); } catch (e) { /* ignore */ }
       client = null;
@@ -1419,7 +1446,11 @@
     if (!state) return;
     var request;
     try { request = JSON.parse(payload.toString()); } catch (e) { return; }
-    if (!request || !request.memberId) return;
+    if (!request) return;
+    if (request.type === 'sync' || !request.memberId) {
+      publishState();
+      return;
+    }
 
     var member = state.members.find(function (m) { return m.id === request.memberId; });
     if (!member || member.role) {
@@ -1449,6 +1480,7 @@
 
     state = incoming;
     joinLoaded = true;
+    clearGuestSync();
     renderGuest();
   }
 
