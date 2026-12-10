@@ -1448,6 +1448,9 @@
     try { request = JSON.parse(payload.toString()); } catch (e) { return; }
     if (!request) return;
     if (request.type === 'sync' || !request.memberId) {
+      if (client && mode === 'host' && state.code) {
+        client.publish(presenceTopic(state.code), 'online', { retain: true, qos: 1 });
+      }
       publishState();
       return;
     }
@@ -1589,7 +1592,9 @@
     if (!el || !joinLoaded) return;
     var label = hostPresence === 'online'
       ? 'Connecté · organisateur en ligne'
-      : 'Connecté · organisateur hors ligne';
+      : (hostPresence === 'offline'
+        ? 'Connecté · organisateur hors ligne'
+        : 'Connecté · synchronisation avec l\'organisateur');
     var drawn = drawnCount();
     setJoinStatus(label + ' · ' + drawn + ' / ' + state.members.length + ' ont tiré', false);
   }
